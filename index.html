@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FastAPI Auth UI</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+    input, button { margin: 6px 0; padding: 8px; width: 100%; }
+    .section { border: 1px solid #ccc; padding: 16px; margin: 16px 0; border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+  <h1>FastAPI Auth Demo</h1>
+
+  <div class="section">
+    <h2>Signup</h2>
+    <input id="signup-username" placeholder="Username" />
+    <input id="signup-email" placeholder="Email" />
+    <input id="signup-fullname" placeholder="Full Name" />
+    <input id="signup-password" type="password" placeholder="Password" />
+    <button onclick="signup()">Sign Up</button>
+    <pre id="signup-result"></pre>
+  </div>
+
+  <div class="section">
+    <h2>Login</h2>
+    <input id="login-username" placeholder="Username" />
+    <input id="login-password" type="password" placeholder="Password" />
+    <button onclick="login()">Login</button>
+    <pre id="login-result"></pre>
+  </div>
+
+  <div class="section">
+    <h2>Profile</h2>
+    <button onclick="getProfile()">Get Profile</button>
+    <button onclick="deleteProfile()">Delete Profile</button>
+    <pre id="profile-result"></pre>
+  </div>
+
+  <script>
+    let accessToken = "";
+
+    async function signup() {
+      const res = await fetch("http://127.0.0.1:8000/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: document.getElementById("signup-username").value,
+          email: document.getElementById("signup-email").value,
+          full_name: document.getElementById("signup-fullname").value,
+          password: document.getElementById("signup-password").value
+        })
+      });
+      document.getElementById("signup-result").textContent = await res.text();
+    }
+
+    async function login() {
+      const data = new URLSearchParams();
+      data.append("username", document.getElementById("login-username").value);
+      data.append("password", document.getElementById("login-password").value);
+
+      const res = await fetch("http://127.0.0.1:8000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: data
+      });
+
+      const json = await res.json();
+      accessToken = json.access_token;
+      document.getElementById("login-result").textContent = JSON.stringify(json, null, 2);
+    }
+
+    async function getProfile() {
+      const res = await fetch("http://127.0.0.1:8000/profile", {
+        headers: { Authorization: "Bearer " + accessToken }
+      });
+      const json = await res.json();
+      document.getElementById("profile-result").textContent = JSON.stringify(json, null, 2);
+    }
+
+    async function deleteProfile() {
+      const res = await fetch("http://127.0.0.1:8000/profile", {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + accessToken }
+      });
+      const json = await res.json();
+      document.getElementById("profile-result").textContent = JSON.stringify(json, null, 2);
+    }
+  </script>
+
+</body>
+</html>
